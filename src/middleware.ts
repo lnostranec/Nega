@@ -1,6 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { siteUrl } from "@/lib/site-url";
 
-export function middleware() {
+export function middleware(request: NextRequest) {
+  // Старый сайт на Vercel: все ссылки ведут на основной домен
+  const host = request.headers.get("host") ?? "";
+  if (host.endsWith(".vercel.app")) {
+    return NextResponse.redirect(
+      `${siteUrl()}${request.nextUrl.pathname}${request.nextUrl.search}`,
+      308,
+    );
+  }
+
   const response = NextResponse.next();
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
