@@ -2,11 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { siteUrl } from "@/lib/site-url";
 
 export function middleware(request: NextRequest) {
-  // Старый сайт на Vercel: все ссылки ведут на основной домен
+  // Старый сайт на Vercel: все ссылки ведут на основной домен.
+  // Цель фиксированная: NEXT_PUBLIC_SITE_URL на Vercel может указывать
+  // на сам vercel.app — тогда получилась бы петля редиректов.
   const host = request.headers.get("host") ?? "";
   if (host.endsWith(".vercel.app")) {
+    const target = siteUrl().endsWith(".vercel.app")
+      ? "https://negalingerie.ru"
+      : siteUrl();
+
     return NextResponse.redirect(
-      `${siteUrl()}${request.nextUrl.pathname}${request.nextUrl.search}`,
+      `${target}${request.nextUrl.pathname}${request.nextUrl.search}`,
       308,
     );
   }
